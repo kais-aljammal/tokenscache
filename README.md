@@ -1,67 +1,84 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="TokensCache" width="920"/>
+  <img src="assets/hero-banner.svg" alt="TokensCache — AI Token Waste Elimination & Cache Layer" width="100%" />
 </p>
 
 <p align="center">
-  <img src="assets/logo.svg" alt="TokensCache logo" width="96"/>
-</p>
-
-<h1 align="center">TokensCache</h1>
-
-<p align="center">
-  <b>AI token waste elimination</b> &amp; an intelligent cache layer for multi-provider agents.
-</p>
-
-<p align="center">
+  <strong>AI token waste elimination &amp; intelligent caching for multi-provider agents.</strong><br />
   <code>exact match → semantic reuse → optimize → budget → provider</code>
 </p>
 
 <p align="center">
-  <a href="https://github.com/kais-aljammal/tokenscache/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/kais-aljammal/tokenscache/ci.yml?style=for-the-badge&label=CI&labelColor=0b1218"/></a>
-  <img alt="version" src="https://img.shields.io/badge/v1.0.0-stable-2dd4bf?style=for-the-badge&labelColor=0b1218"/>
-  <img alt="license" src="https://img.shields.io/badge/license-MIT-5eead4?style=for-the-badge&labelColor=0b1218"/>
-  <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-34d399?style=for-the-badge&labelColor=0b1218"/>
+  <img alt="Series" src="https://img.shields.io/badge/SERIES-004-d62828?style=for-the-badge&labelColor=111114" />
+  <a href="https://github.com/kais-aljammal/tokenscache/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/kais-aljammal/tokenscache/ci.yml?style=for-the-badge&label=CI&labelColor=111114&color=f5efe0" /></a>
+  <img alt="Version" src="https://img.shields.io/badge/VERSION-v1.0.0-0a0a0a?style=for-the-badge&labelColor=111114" />
+  <img alt="Node" src="https://img.shields.io/badge/NODE-%3E%3D20-0a0a0a?style=for-the-badge&labelColor=111114" />
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/LICENSE-MIT-242429?style=for-the-badge&labelColor=111114" /></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#test-results">Results</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#configuration-reference">Config</a> ·
-  <a href="#watermark">Author</a>
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#verified-results">Results</a> &nbsp;·&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
+  <a href="#configuration-reference">Config</a> &nbsp;·&nbsp;
+  <a href="docs/license-audit.md">License Audit</a>
 </p>
 
 ---
 
-```text
-   ┌────────────── TokensCache ──────────────┐
-   │                                          │
-   │   ◆ L1 memory     ◆ L2 IndexedDB         │
-   │   ◆ L3 SQLite     ◆ semantic ANN         │
-   │                                          │
-   │   prune · compress · shape · enforce $   │
-   │                                          │
-   │   OpenAI  ·  Anthropic  ·  Gemini        │
-   └──────────────────────────────────────────┘
-              fewer calls · same output
+## Why It Exists
+
+Agents repeat themselves — same plans, same tool dumps, same boilerplate. **TokensCache** sits in front of your LLM calls to cut wasted tokens without degrading outputs:
+
+- **Multi-tier caching**: exact + semantic matches across `L1` memory → `L2` IndexedDB → `L3` SQLite.
+- **Prompt optimization**: tool pruning, history compression, output shaping, and cache alignment.
+- **Real-dollar budgets**: ledger tracking with `warn`, `downgrade`, or `block` enforcement.
+- **Zero output drift**: verified across 10 multi-turn coding-agent integration scenarios.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    REQ["Agent Request"] --> CR["CacheRouter\nL1 → L2 → L3 → Semantic"]
+    CR -->|Hit| OUT["Cached Response\n($0 upstream)"]
+    CR -->|Miss| OPT["Optimizer\nPrune · Compress · Shape · Align"]
+    OPT --> BUD["BudgetEnforcer\nEstimate · Warn · Downgrade · Block"]
+    BUD --> PROV["Providers\nOpenAI · Anthropic · Gemini"]
 ```
 
-## Why it exists
+| Layer | Module | Role |
+| :--- | :--- | :--- |
+| **L1** | `l1-memory.ts` | In-memory LRU exact-match cache |
+| **L2** | `l2-browser.ts` | Browser IndexedDB persistence (`tokenscache/browser`) |
+| **L3** | `l3-local.ts` | SQLite + embedding ANN search |
+| **Semantic** | `semantic-match.ts` | Cosine similarity with `static-threshold` / `verified-decision` policies |
+| **Optimizer** | `optimizer/*` | Tool pruning, history compression, output shaping, cache alignment |
+| **Budget** | `budget/*` | Real-dollar ledger, pricing sync, and downgrade routing |
+| **Providers** | `providers/*` | Unified multi-provider adapter interface |
 
-Agents repeat themselves. Same plans. Same tool dumps. Same boilerplate.
+---
 
-**TokensCache** sits in front of your LLM calls and:
+## Verified Results
 
-- caches exact + semantic matches (L1 → L2 → L3)
-- prunes / compresses / shapes prompts before they burn tokens
-- enforces real-dollar budgets with warn / downgrade / block
-- keeps output quality — verified in mock agent A/B tests
+All benchmarks below come from the automated test suite (zero API keys required). Reproduce with `npm test` and `npm run cashier-compare`.
 
-## Status
+| Suite | Metric | Without | With TokensCache | Savings |
+| :--- | :--- | :---: | :---: | :---: |
+| **Unit + Integration** | Automated tests | — | **139 / 139 passing** | — |
+| **10 Coding-Agent Tasks** (105 turns) | Upstream LLM calls | `105` | `66` | **−37.0%** |
+| **10 Coding-Agent Tasks** (105 turns) | Total tokens billed | `42,066` | `27,136` | **−35.5%** |
+| **Cashier POS A/B Demo** (15 turns) | Total tokens billed | `6,382` | `3,893` | **−39.0%** |
+| **Output Integrity** | Identical generated code | — | **Yes (10 / 10 tasks)** | **0 drift** |
 
-**v1.0.0** — cache stack, optimizer, budget enforcement, provider adapters, MCP / proxy / dashboard tooling.
+```text
+ without  ████████████████████  6,382 tokens
+ with     ████████████░░░░░░░░  3,893 tokens   (−39.0%)
+```
 
-## Quick start
+---
+
+## Quick Start
 
 ```bash
 git clone https://github.com/kais-aljammal/tokenscache.git
@@ -71,11 +88,17 @@ npm test
 npm run build
 ```
 
-Copy `.env.example` to `.env` only if you are calling real providers — never commit that file.
+Run the zero-key mock demos & CLI tooling:
 
-The package is not on npm yet — clone and use it from source (or `npm pack` / a local `file:` install after `npm run build`).
+```bash
+npx tsx examples/node-agent/index.ts   # Minimal mock agent demo
+npm run bench                          # 200-prompt hit-rate benchmark (30% semantic overlap)
+npm run audit                          # Token waste report from ./tokenscache.db
+npm run sync-pricing                   # Verify config/pricing.json freshness (≤30 days)
+npm run cashier-compare                # A/B demo: agent with vs without TokensCache
+```
 
-### Minimal Node usage
+### Minimal TypeScript Usage
 
 ```typescript
 import { TokensCache } from "tokenscache";
@@ -86,195 +109,53 @@ const cache = new TokensCache({
     cache: { l1: { maxEntries: 500 } },
   },
 });
-
-// Register a provider adapter, then:
-// const response = await cache.chat({
-//   provider: "openai",
-//   model: "gpt-4o-mini",
-//   messages: [...],
-// });
 ```
 
-Run the mock demo (no API keys):
+Examples: [Browser React](examples/browser-react/README.md) · [MCP Server](examples/mcp-server/README.md) · [Cashier A/B Demo](examples/cashier-comparison/README.md)
 
-```bash
-npx tsx examples/node-agent/index.ts
-```
+---
 
-### Tooling
+## Configuration Reference
 
-```bash
-npm run bench            # Cache hit-rate benchmark (200 prompts, 30% semantic overlap)
-npm run audit            # Token waste report from ./tokenscache.db
-npm run sync-pricing     # Verify config/pricing.json is ≤30 days old
-npm run cashier-compare  # A/B demo: agent with vs without TokensCache
-```
-
-Integration tests in `tests/integration/agent-tasks.test.ts` run 10 mock coding-agent scenarios and assert token savings with identical output.
-
-## Test results
-
-All numbers below are from the repo's automated test suite — no API keys required. Reproduce anytime with `npm test` and `npm run cashier-compare`.
-
-### Test suite
-
-| Check | Result |
-|-------|--------|
-| Unit + integration tests | **139 / 139 passing** |
-| TypeScript | zero errors (`npm run typecheck`) |
-| Build | ESM + DTS (`npm run build`) |
-
-### 10 coding-agent scenarios (integration tests)
-
-Mock agents build real TypeScript modules (todo API, URL shortener, auth JWT, etc.) across **105 agent turns**. TokensCache uses `agentArtifactScope` + `verified-decision` semantic matching.
-
-| Metric | Without TokensCache | With TokensCache | Savings |
-|--------|-------------------:|----------------:|--------:|
-| Upstream LLM calls | 105 | 66 | **37%** |
-| Total tokens billed | 42,066 | 27,136 | **35.5%** |
-| Cache hits | 0 | 39 | — |
-| Output identical | — | **yes** (all 10 tasks) | — |
-
-Per-task token savings range from **28%** to **39%**. Every scenario asserts identical generated code with vs without TokensCache.
-
-### Cashier A/B demo (`npm run cashier-compare`)
-
-Single-task side-by-side: 15-turn agent building a TypeScript POS system.
-
-| Metric | Without | With | Savings |
-|--------|--------:|-----:|--------:|
-| Upstream LLM calls | 15 | 9 | 40% |
-| Total tokens | 6,382 | 3,893 | **39.0%** |
-| Quality score | 9.8/10 | 9.8/10 | unchanged |
-| Output identical | — | **yes** | — |
-
-```text
- without  ████████████████████  6,382 tokens
- with     ████████████░░░░░░░░  3,893 tokens   (−39%)
-```
-
-## Architecture
-
-```text
- Request
-    │
-    ▼
- ┌─────────────┐
- │ CacheRouter │── L1 (memory) → L2 (IndexedDB) → L3 (SQLite) → Semantic
- └──────┬──────┘
-        │ miss
-        ▼
- ┌─────────────┐
- │  Optimizer  │── tool prune · history compress · output shape · cache align
- └──────┬──────┘
-        ▼
- ┌──────────────┐
- │BudgetEnforcer│── estimate cost · check limits · downgrade route
- └──────┬───────┘
-        ▼
- ┌─────────────┐
- │  Provider   │── OpenAI · Anthropic · Gemini
- └─────────────┘
-```
-
-| Layer | Module | Description |
-|-------|--------|-------------|
-| **L1** | `l1-memory.ts` | In-memory LRU exact-match cache |
-| **L2** | `l2-browser.ts` | Browser IndexedDB persistence |
-| **L3** | `l3-local.ts` | SQLite + embedding ANN search |
-| **Semantic** | `semantic-match.ts` | Cosine similarity with threshold policies |
-| **Optimizer** | `optimizer/*` | Token reduction before provider calls |
-| **Budget** | `budget/*` | Real-dollar ledger and enforcement |
-| **Providers** | `providers/*` | Unified adapter interface |
-
-Browser apps import from `tokenscache/browser` — see [examples/browser-react/README.md](examples/browser-react/README.md).
-
-MCP guide: [examples/mcp-server/README.md](examples/mcp-server/README.md) · Agent demo: [examples/cashier-comparison/README.md](examples/cashier-comparison/README.md).
-
-## Configuration reference
-
-Configuration is validated with Zod via `TokensCacheConfigSchema`.
+Validated with Zod via `TokensCacheConfigSchema`:
 
 ```typescript
 {
-  providers: {
-    openai: { apiKey?: string, baseUrl?: string },
-    anthropic: { apiKey?: string, baseUrl?: string },
-    google: { apiKey?: string, baseUrl?: string },
-  },
+  providers: { openai?, anthropic?, google? },
   budget?: {
     daily?:   { usd: number, action: "warn" | "downgrade" | "block" },
     session?: { usd: number, action: "warn" | "downgrade" | "block" },
     hard?:    { usd: number, action: "warn" | "downgrade" | "block" },
-    includeCacheStorageHoldingCosts?: boolean,  // default true
+    includeCacheStorageHoldingCosts?: boolean,
   },
   cache?: {
-    l1?: { maxEntries: number, ttlMs?: number }, // default 500
-    l2?: { dbName: string, maxSizeMB: number },  // browser
+    l1?: { maxEntries: number, ttlMs?: number },
+    l2?: { dbName: string, maxSizeMB: number },
     l3?: { dbPath: string, maxSizeMB: number, maxEntries?: number },
     semantic?: {
-      highThreshold: number,      // default 0.92
-      grayZoneMin: number,        // default 0.7
+      highThreshold: number,
+      grayZoneMin: number,
       matchPolicy: "static-threshold" | "verified-decision",
-      maxCandidates?: number,
     },
-    includeModelInKey?: boolean,  // default true — gpt-4o ≠ gpt-4o-mini
-    includeToolsInKey?: boolean,  // default true
-    agentArtifactScope?: boolean, // reuse cache per metadata.artifact
-    gemini?: { explicitCacheSafetyMargin: number },
+    includeModelInKey?: boolean,
+    includeToolsInKey?: boolean,
+    agentArtifactScope?: boolean,
   },
   optimizer?: {
     toolPruning: boolean,
     historyCompression: boolean,
-    compressionTrigger: number,
     outputShaping: boolean,
-    outputShapingTrigger: number,
-    outputShapingHoldout: number,
     cacheAlignment: boolean,
   },
 }
 ```
 
-Pricing tiers live in [config/pricing.json](config/pricing.json). Refresh when providers change rates:
-
-```bash
-npm run sync-pricing
-```
-
-## Contributing & security
-
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- [SECURITY.md](SECURITY.md)
-- [License audit](docs/license-audit.md)
-
-## License
-
-TokensCache is released under the **[MIT License](LICENSE)**.
-
-You may use, modify, and distribute this software freely, including in commercial projects, as long as the license notice is included.
-
-Third-party inspiration and dependency licenses are documented in [docs/license-audit.md](docs/license-audit.md).
-
 ---
 
-<a id="watermark"></a>
+## Contributing, Security & License
+
+[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [License Audit](docs/license-audit.md) · **[MIT License](LICENSE)**
 
 <p align="center">
-  <img src="assets/logo.svg" width="40" alt=""/>
+  <sub>N° MMXXVI / 004 &nbsp;·&nbsp; <a href="https://github.com/kais-aljammal/reliability-guard">RELIABILITY GUARD</a> &nbsp;·&nbsp; <a href="https://github.com/kais-aljammal/web-dev-skills">WEB DEV SKILLS</a> &nbsp;·&nbsp; <a href="https://kais.live">KAIS.LIVE &gt;</a></sub>
 </p>
-
-<p align="center">
-  <sub>
-    ✦ crafted by <b>Kais Aljammal</b> · <code>kaiss.tech</code><br/>
-    Instagram → <a href="https://instagram.com/kaiss.tech"><b>@kaiss.tech</b></a><br/>
-    GitHub → <a href="https://github.com/kais-aljammal">@kais-aljammal</a>
-  </sub>
-</p>
-
-```text
-  ┌─────────────────────────────────────────┐
-  │  TokensCache  ·  kaiss.tech watermark   │
-  │  © 2026 Kais Aljammal                   │
-  │  instagram.com/kaiss.tech               │
-  └─────────────────────────────────────────┘
-```
